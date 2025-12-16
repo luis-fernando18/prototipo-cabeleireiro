@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Painel Admin - Barbearia</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
+  <style>
+    :root{ --bg:#0b0b0f; --surface:#121218; --primary:#8B5CF6; --text:#eaeaf1; --danger:#ef4444; }
+    body{ font-family:'Inter', sans-serif; background:var(--bg); color:var(--text); margin:0; padding:20px; }
+    
+    .container { max-width: 1000px; margin: 0 auto; }
+    header { display:flex; justify-content:space-between; align-items:center; margin-bottom:40px; border-bottom:1px solid #333; padding-bottom:20px; }
+    h1 { margin:0; color:var(--primary); }
+    
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; background: var(--surface); border-radius: 12px; overflow: hidden; }
+    th, td { padding: 16px; text-align: left; border-bottom: 1px solid #333; }
+    th { background: #1a1a22; color: #888; font-size: 14px; text-transform: uppercase; }
+    tr:hover { background: rgba(255,255,255,0.02); }
+    
+    .btn { padding: 8px 16px; border-radius: 8px; border:none; cursor:pointer; font-weight:600; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-outline { background: transparent; border: 1px solid #555; color: white; }
+    
+    .status { padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+    .status.pendente { background: #f59e0b20; color: #f59e0b; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Painel Administrativo</h1>
+      <div>
+        <span id="admin-name" style="margin-right:15px; color:#888;">Admin</span>
+        <button class="btn btn-outline" onclick="logout()">Sair</button>
+        <a href="index.html" class="btn btn-outline">Ir para o Site</a>
+      </div>
+    </header>
+
+    <h2>Agendamentos Recentes</h2>
+    <div id="loading">Carregando dados...</div>
+    
+    <table>
+      <thead>
+        <tr>
+          <th>Data/Hora</th>
+          <th>Cliente</th>
+          <th>Serviço</th>
+          <th>Barbeiro</th>
+          <th>Contato</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:3000/api';
+    const token = localStorage.getItem('token');
+    const userType = localStorage.getItem('userType');
+
+    if (!token || userType !== 'admin') {
+      alert('Acesso negado. Faça login como   inistrador.');
+      window.location.href = 'index.html';
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch(`${API_BASE}/agendamentos`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        
+        document.getElementById('loading').style.display = 'none';
+        const tbody = document.getElementById('table-body');
+        
+        tbody.innerHTML = data.map(item => `
+          <tr>
+            <td>${item.data.split('-').reverse().join('/')} às ${item.hora}</td>
+            <td>${item.nome}</td>
+            <td>${item.servico_nome || 'Serviço ID '+item.servico_id}</td>
+            <td>${item.barbeiro_nome || 'Barbeiro ID '+item.barbeiro_id}</td>
+            <td>${item.contato}</td>
+            <td>
+              <button class="btn btn-danger" onclick="alert('Funcionalidade de deletar a implementar no backend (DELETE /agendamentos/:id)')">Cancelar</button>
+            </td>
+          </tr>
+        `).join('');
+
+      } catch (err) {
+        document.getElementById('loading').innerText = 'Erro ao carregar: ' + err.message;
+      }
+    }
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = 'index.html';
+    }
+
+    loadData();
+  </script>
+</body>
+</html>

@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Barbearia Online — Demo</title>
+  <meta name="description" content="Site da Barbearia com agendamento online, catálogo de serviços, equipe, avaliações e contato." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --bg:#0b0b0f;
+      --surface:#121218;
+      --muted:#1a1a22;
+      --primary:#8B5CF6; 
+      --primary-2:#22D3EE; 
+      --text:#eaeaf1;
+      --text-dim:#b6b7c2;
+      --success:#22c55e;
+      --warning:#f59e0b;
+      --danger:#ef4444;
+      --radius:18px;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; color:var(--text); background:radial-gradient(1200px 600px at 80% -10%, rgba(139,92,246,.12), transparent),
+      radial-gradient(900px 500px at -10% 10%, rgba(34,211,238,.06), transparent), var(--bg);
+    }
+    a{color:inherit; text-decoration:none}
+    .container{width:min(1200px, 92%); margin:0 auto; padding:0 8px}
+    header{
+      position:sticky; top:0; z-index:50; backdrop-filter:saturate(140%) blur(8px);
+      background:linear-gradient(180deg, rgba(18,18,24,.85), rgba(18,18,24,.6)); border-bottom:1px solid #23232f;
+    }
+    .nav{display:flex; align-items:center; justify-content:space-between; padding:12px 0}
+    .brand{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.3px}
+    .brand svg{width:28px; height:28px}
+    .menu{display:flex; gap:12px; align-items:center}
+    .menu a{padding:8px 10px; border-radius:8px; color:var(--text-dim)}
+    .menu a:hover{background:var(--muted); color:var(--text)}
+    .hamb{display:none}
+
+    .btn{display:inline-flex; align-items:center; gap:8px; border:none; cursor:pointer; font-weight:600; border-radius:12px; padding:10px 14px; transition:.18s transform, .18s background, .18s opacity}
+    .btn:active{transform:translateY(1px)}
+    .btn-primary{background:linear-gradient(135deg, var(--primary), #6d28d9); color:white; box-shadow:var(--shadow)}
+    .btn-outline{background:transparent; border:1px solid #2b2c38; color:var(--text)}
+    .chip{padding:6px 10px; font-size:12px; border:1px solid #2b2c38; border-radius:999px; color:var(--text-dim)}
+
+    .hero{padding:56px 0 36px; position:relative}
+    .hero-grid{display:grid; grid-template-columns:1.2fr .8fr; gap:26px; align-items:center}
+    .hero h1{font-size:44px; line-height:1.05; margin:0 0 12px}
+    .hero p{color:var(--text-dim); font-size:18px}
+    .hero-card{background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01)); border:1px solid #232333; border-radius:14px; padding:14px; box-shadow:0 8px 30px rgba(0,0,0,.35)}
+    .badge-row{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 16px}
+
+    section{padding:44px 0}
+    .section-head{display:flex; align-items:end; justify-content:space-between; gap:16px; margin-bottom:18px}
+    .section-head h2{margin:0; font-size:26px}
+    .sub{color:var(--text-dim); font-size:14px}
+
+    .grid{display:grid; gap:14px}
+    .grid-3{grid-template-columns:repeat(3, 1fr)}
+    .grid-2{grid-template-columns:repeat(2, 1fr)}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01)); border:1px solid #232333; border-radius:14px; padding:16px}
+    .card h3{margin:0 0 6px; font-size:18px}
+    .muted{color:var(--text-dim)}
+
+    .service{display:flex; align-items:flex-start; gap:14px}
+    .price{margin-left:auto; font-weight:700}
+
+    .avatar{width:56px; height:56px; border-radius:12px; background:#222; display:grid; place-items:center; border:1px solid #2b2b3b; flex-shrink:0}
+    .team-meta{display:flex; gap:12px; align-items:center}
+
+    .booking{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+    label{font-size:13px; color:var(--text-dim); display:block; margin-bottom:8px}
+    input, select, textarea{
+      width:100%; background:#15151e; border:1px solid #2c2c3a; color:var(--text); padding:12px 12px; border-radius:10px; outline:none; transition:border .14s; font:inherit
+    }
+    input:focus, select:focus, textarea:focus{border-color:#3b3b4f}
+    .row{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    .help{font-size:12px; color:var(--text-dim)}
+
+    .stars{letter-spacing:2px}
+
+    .gallery{display:grid; grid-template-columns:repeat(6, 1fr); gap:10px}
+    .gallery img{width:100%; height:160px; object-fit:cover; border-radius:10px; border:1px solid #2b2b3b}
+
+    footer{border-top:1px solid #232333; padding:28px 0 48px; background:linear-gradient(180deg, rgba(255,255,255,.02), transparent)}
+
+    .modal{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(8,8,12,.65); z-index:60; padding:20px}
+    .modal.active{display:flex}
+    .modal .panel{width:min(560px, 96%); background:var(--surface); border:1px solid #232333; border-radius:12px; padding:16px}
+
+    .light {
+      --bg:#f4f4f7;
+      --surface:#ffffff;
+      --muted:#f0f0f4;
+      --primary:#6d28d9;
+      --primary-2:#0ea5e9;
+      --text:#222;
+      --text-dim:#6b7280;
+      --success:#16a34a;
+      --warning:#d97706;
+      --danger:#dc2626;
+    }
+
+    section:nth-of-type(odd) { background: var(--bg); }
+    section:nth-of-type(even) { background: var(--surface); }
+
+    .card { transition: transform .18s ease, box-shadow .18s ease; }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,.35); }
+    .avatar { background-size:cover; background-position:center; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.02); color:transparent }
+    #galeria-grid img { height:140px; border-radius:10px; transition: transform .2s ease; }
+    #galeria-grid img:hover { transform: scale(1.04); }
+    #lista-servicos .card { display:flex; align-items:center; gap:12px; padding:14px; }
+    #lista-servicos .card h3 { margin-bottom:6px; }
+    .section-head h2 { display:flex; align-items:center; gap:10px; }
+    .badge { font-size:12px; padding:6px 8px; border-radius:8px; background:linear-gradient(90deg,var(--primary),var(--primary-2)); color:white; }
+    .service .price { font-size:16px; }
+
+    @media (max-width: 960px){
+      .hero-grid{grid-template-columns:1fr}
+      .booking{grid-template-columns:1fr}
+      .grid-3{grid-template-columns:1fr 1fr}
+      .gallery{grid-template-columns:repeat(3, 1fr)}
+    }
+    @media (max-width: 640px){
+      .menu{display:none}
+      .hamb{display:inline-flex}
+      .grid-3, .grid-2{grid-template-columns:1fr}
+      .gallery{grid-template-columns:repeat(2, 1fr)}
+      .hero h1{font-size:34px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#home" class="brand" aria-label="Página inicial">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M4 7c0-1.657 1.343-3 3-3h7c1.657 0 3 1.343 3 3v1h1a2 2 0 0 1 2 2v5.5c0 1.657-1.343 3-3 3H6a2 2 0 0 1-2-2V7Z" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M7 7v2m4-2v2m4-2v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        BARBEARIA
+      </a>
+      <nav class="menu" aria-label="Navegação principal">
+        <a href="#servicos">Serviços</a>
+        <a href="#equipe">Equipe</a>
+        <a href="#agendar">Agendar</a>
+        <a href="#avaliacoes">Avaliações</a>
+        <a href="#galeria">Galeria</a>
+        <a href="#contato">Contato</a>
+        <button class="btn btn-outline" id="btn-theme">🌙</button>
+        <button class="btn btn-outline" id="btn-login">Entrar</button>
+        <button class="btn btn-primary" id="btn-agendar-topo">Agendar agora</button>
+      </nav>
+      <button class="btn btn-outline hamb" id="btn-menu">Menu</button>
+    </div>
+  </header>
+
+  <section class="hero container" id="home">
+    <div class="hero-grid">
+      <div>
+        <span class="chip">Clássico • Moderno • Premium</span>
+        <h1>Seu novo corte começa aqui.</h1>
+        <p>Agende online, escolha seu barbeiro favorito e receba lembretes automáticos. Experiência rápida, sem fila e com o seu estilo.</p>
+        <div class="badge-row">
+          <span class="badge">Pagamento Pix/Cartão</span>
+          <span class="badge">Programa Fidelidade</span>
+          <span class="badge">Avaliações 5★</span>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap">
+          <a href="#agendar" class="btn btn-primary">Agendar agora</a>
+          <a href="#servicos" class="btn btn-outline">Ver serviços</a>
+        </div>
+      </div>
+      <div class="hero-card">
+        <h3 style="margin:0 0 8px">Próximos horários disponíveis</h3>
+        <p class="muted" id="slots-help">Carregando disponibilidade…</p>
+        <div id="slots" class="grid grid-3" aria-live="polite"></div>
+        <div class="help" style="margin-top:10px">* Toque em um horário para abrir o agendamento.</div>
+        <div class="muted" style="margin-top:12px">Agendamentos de demonstração</div>
+        <div id="demo-agendamentos" style="margin:8px 0 0; display:grid; gap:8px"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="servicos">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Serviços</h2>
+          <div class="sub">Cortes, barba e combos com acabamento premium.</div>
+        </div>
+        <a href="#agendar" class="btn btn-primary">Agendar serviço</a>
+      </div>
+      <div class="grid grid-3" id="lista-servicos">
+      </div>
+    </div>
+  </section>
+
+  <section id="equipe">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Equipe</h2>
+          <div class="sub">Conheça nossos barbeiros e suas especialidades.</div>
+        </div>
+      </div>
+      <div class="grid grid-3" id="lista-equipe"></div>
+    </div>
+  </section>
+
+  <section id="agendar">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Agendar</h2>
+          <div class="sub">Selecione serviço, profissional, data e horário.</div>
+        </div>
+        <span class="admin-note" id="login-status">Você não está autenticado.</span>
+      </div>
+      <form id="form-agendamento" class="card">
+        <div class="booking">
+          <div>
+            <label for="servico">Serviço</label>
+            <select id="servico" required></select>
+          </div>
+          <div>
+            <label for="barbeiro">Barbeiro</label>
+            <select id="barbeiro" required></select>
+          </div>
+          <div>
+            <label for="data">Data</label>
+            <input type="date" id="data" required />
+          </div>
+          <div>
+            <label for="hora">Horário</label>
+            <select id="hora" required></select>
+          </div>
+          <div class="row">
+            <div>
+              <label for="nome">Seu nome</label>
+              <input type="text" id="nome" placeholder="Seu nome completo" required />
+            </div>
+            <div>
+              <label for="contato">WhatsApp</label>
+              <input type="tel" id="contato" placeholder="(11) 90000-0000" required />
+            </div>
+          </div>
+          <div style="grid-column:1/-1">
+            <label for="obs">Observações</label>
+            <textarea id="obs" rows="3" placeholder="Ex.: degradê baixo, navalhado, etc."></textarea>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:14px">
+          <button type="button" class="btn btn-outline" id="btn-disponibilidade">Verificar disponibilidade</button>
+          <button type="submit" class="btn btn-primary">Confirmar agendamento</button>
+        </div>
+        <div id="msg-agendamento" class="help" style="margin-top:10px"></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="avaliacoes">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Avaliações</h2>
+          <div class="sub">A opinião de quem já passou pela nossa cadeira.</div>
+        </div>
+      </div>
+      <div class="grid grid-3" id="lista-avaliacoes"></div>
+    </div>
+  </section>
+
+  <section id="galeria">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Galeria</h2>
+          <div class="sub">Alguns dos nossos cortes e acabamentos mais pedidos.</div>
+        </div>
+      </div>
+      <div class="gallery" id="galeria-grid"></div>
+    </div>
+  </section>
+
+  <section id="contato">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Contato</h2>
+          <div class="sub">Fale com a gente ou venha nos visitar.</div>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>WhatsApp</h3>
+          <p class="muted">Atendimento rápido e confirmação de horário.</p>
+          <p><a class="btn btn-primary" href="https://wa.me/5599999999999" target="_blank" rel="noopener">Abrir WhatsApp</a></p>
+          <hr style="border-color:#262638; opacity:.4" />
+          <h3>Endereço</h3>
+          <p class="muted">Rua Exemplo, 123 – Centro – Sua Cidade/UF<br/>Seg–Sáb: 09h–20h</p>
+        </div>
+        <div class="card" style="padding:0; overflow:hidden">
+          <iframe title="Mapa da Barbearia" width="100%" height="350" style="border:0; display:block" loading="lazy" allowfullscreen src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3656.792211803803!2d-46.6388!3d-23.5756!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjPCsDM0JzMyLjIiUyA0NsKwMzgnMTkuNyJX!5e0!3m2!1spt-BR!2sBR!4v1686168160000"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; justify-content:space-between">
+      <div class="muted">© <span id="ano"></span> Barbearia Online. Todos os direitos reservados.</div>
+      <div class="muted">Feito por Matheus, Luís e Lucas.</div>
+    </div>
+  </footer>
+
+  <div class="modal" id="modal-login" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px">
+        <h3 id="login-title" style="margin:0">Entrar</h3>
+        <button class="btn btn-outline" id="close-login">Fechar</button>
+      </div>
+      <form id="form-login">
+        <label for="login-email">E-mail</label>
+        <input id="login-email" type="email" placeholder="voce@email.com" required />
+        <div style="height:10px"></div>
+        <label for="login-senha">Senha</label>
+        <input id="login-senha" type="password" placeholder="••••••••" required />
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px">
+          <button type="button" class="btn btn-outline" id="btn-cadastrar">Criar conta</button>
+          <button type="submit" class="btn btn-primary">Entrar</button>
+        </div>
+        <div id="login-msg" class="help" style="margin-top:10px"></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-cadastro" role="dialog" aria-modal="true" aria-labelledby="cadastro-title">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px">
+        <h3 id="cadastro-title" style="margin:0">Criar conta</h3>
+        <button class="btn btn-outline" id="close-cadastro">Fechar</button>
+      </div>
+      <form id="form-cadastro">
+        <label for="cad-nome">Nome</label>
+        <input id="cad-nome" type="text" placeholder="Seu nome" required />
+        <div style="height:10px"></div>
+        <label for="cad-email">E-mail</label>
+        <input id="cad-email" type="email" placeholder="voce@email.com" required />
+        <div style="height:10px"></div>
+        <label for="cad-senha">Senha</label>
+        <input id="cad-senha" type="password" placeholder="Crie uma senha" required />
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px">
+          <button type="button" class="btn btn-outline" id="btn-abrir-login">Já tenho conta</button>
+          <button type="submit" class="btn btn-primary">Cadastrar</button>
+        </div>
+        <div id="cadastro-msg" class="help" style="margin-top:10px"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+   console.log("🚀 SCRIPT INICIADO: Lendo configurações...");
+
+    const API_BASE = 'http://localhost:3000/api'; 
+    const token = () => localStorage.getItem('token');
+    
+    const headers = () => {
+      const h = { 'Content-Type': 'application/json' };
+      if (token()) h['Authorization'] = `Bearer ${token()}`;
+      return h;
+    };
+
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => [...document.querySelectorAll(sel)];
+    const currency = v => new Intl.NumberFormat('pt-BR',{ style:'currency', currency:'BRL' }).format(v||0);
+    const todayISO = () => new Date().toISOString().slice(0,10);
+
+    function toast(el, msg, type='info'){
+      if(!el) return;
+      el.textContent = msg;
+      el.style.color = type === 'success' ? 'var(--success)' : 
+                       type === 'danger' ? 'var(--danger)' : 'var(--warning)';
+      setTimeout(() => el.textContent = '', 5000);
+    }
+
+    async function api(path, opts={}) {
+      const url = `${API_BASE}${path}`;
+      try {
+        const res = await fetch(url, { ...opts, headers: { ...headers(), ...(opts.headers||{}) } });
+        
+        const contentType = res.headers.get("content-type");
+        if (!contentType || !contentType.includes("application/json")) {
+           throw new Error(`Erro na API: ${res.status} ${res.statusText}`);
+        }
+
+        const data = await res.json();
+        
+        if (!res.ok) {
+          throw new Error(data.erro || data.message || 'Erro desconhecido na API');
+        }
+        return data;
+      } catch (err) {
+        console.error(`❌ Erro Fetch [${path}]:`, err);
+        throw err;
+      }
+    }
+
+    
+    async function carregarHorarios() {
+      const dataVal = $('#data').value;
+      const barbeiroVal = $('#barbeiro').value;
+      const selectHora = $('#hora');
+
+      console.log('👉 carregarHorarios acionado!', { data: dataVal, barbeiro: barbeiroVal });
+
+      if(!dataVal || !barbeiroVal) {
+        selectHora.innerHTML = '<option value="">Selecione barbeiro e data</option>';
+        return;
+      }
+
+      selectHora.innerHTML = '<option>Buscando...</option>';
+
+      try {
+        console.log(`📡 Buscando em: /agendamentos/availability?data=${dataVal}&barbeiro=${barbeiroVal}`);
+        const res = await api(`/agendamentos/availability?data=${dataVal}&barbeiro=${barbeiroVal}`);
+        
+        console.log('✅ Horários recebidos:', res.horarios);
+
+        const slots = res.horarios || [];
+        
+        if (slots.length === 0) {
+          selectHora.innerHTML = '<option value="">Sem horários livres</option>';
+        } else {
+          selectHora.innerHTML = slots.map(h => `<option value="${h}">${h}</option>`).join('');
+        }
+      } catch (e) {
+        console.error('Erro ao carregar horários:', e);
+        selectHora.innerHTML = '<option value="">Erro ao buscar</option>';
+        toast($('#msg-agendamento'), 'Erro ao buscar horários. O servidor está rodando?', 'danger');
+      }
+    }
+
+    
+    function checkLoginState() {
+      const user = localStorage.getItem('userName');
+      if (user) {
+        $('#btn-login').style.display = 'none';
+        $('#login-status').textContent = `Olá, ${user}`;
+        $('#login-status').style.color = 'var(--primary-2)';
+        
+        if(!document.getElementById('btn-logout')) {
+           const nav = document.querySelector('.menu');
+           const btn = document.createElement('button');
+           btn.className = 'btn btn-outline';
+           btn.id = 'btn-logout';
+           btn.textContent = 'Sair';
+           btn.onclick = () => {
+             localStorage.clear();
+             window.location.reload();
+           };
+           nav.appendChild(btn);
+        }
+      } else {
+        $('#login-status').textContent = 'Você não está autenticado.';
+        $('#btn-login').style.display = 'inline-flex';
+      }
+    }
+
+    $('#form-login').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const email = $('#login-email').value;
+        const senha = $('#login-senha').value;
+        
+        const res = await api('/auth/login', { 
+          method: 'POST', 
+          body: JSON.stringify({ email, senha }) 
+        });
+
+        localStorage.setItem('token', res.token);
+        localStorage.setItem('userName', res.nome);
+        localStorage.setItem('userType', res.tipo);
+
+        toast($('#login-msg'), 'Login realizado!', 'success');
+        setTimeout(() => {
+          $('#modal-login').classList.remove('active');
+          checkLoginState();
+          if(res.tipo === 'admin') {
+             if(confirm('Usuário Admin detectado. Ir para o Painel?')) window.location.href = 'admin.html';
+          }
+        }, 1000);
+
+      } catch (err) {
+        toast($('#login-msg'), err.message, 'danger');
+      }
+    });
+
+    $('#form-cadastro').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const body = {
+          nome: $('#cad-nome').value,
+          email: $('#cad-email').value,
+          senha: $('#cad-senha').value
+        };
+        await api('/auth/register', { method: 'POST', body: JSON.stringify(body) });
+        toast($('#cadastro-msg'), 'Conta criada! Faça login.', 'success');
+      } catch (err) {
+        toast($('#cadastro-msg'), err.message, 'danger');
+      }
+    });
+
+    $('#form-agendamento').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      if(!token()) {
+        toast($('#msg-agendamento'), 'Você precisa estar logado para agendar.', 'danger');
+        $('#modal-login').classList.add('active');
+        return;
+      }
+
+      const payload = {
+        servico_id: $('#servico').value,
+        barbeiro_id: $('#barbeiro').value,
+        data: $('#data').value,
+        hora: $('#hora').value,
+        nome: $('#nome').value,
+        contato: $('#contato').value,
+        observacoes: $('#obs').value
+      };
+
+      if(!payload.hora) {
+        return toast($('#msg-agendamento'), 'Selecione um horário válido.', 'warning');
+      }
+
+      try {
+        const res = await api('/agendamentos', { method: 'POST', body: JSON.stringify(payload) });
+        toast($('#msg-agendamento'), 'Agendamento Confirmado!', 'success');
+        carregarHorarios();
+      } catch (err) {
+        toast($('#msg-agendamento'), err.message, 'danger');
+      }
+    });
+
+    
+    function renderServicos(list) {
+      $('#lista-servicos').innerHTML = list.map(s => `
+        <div class="card service">
+          <div style="flex:1">
+            <h3>${s.nome}</h3>
+            <div class="muted">${s.descricao}</div>
+            <div class="help">~ ${s.tempo} min</div>
+          </div>
+          <div class="price">${currency(s.preco)}</div>
+        </div>
+      `).join('');
+
+      $('#servico').innerHTML = list.map(s => 
+        `<option value="${s.id}">${s.nome} — ${currency(s.preco)}</option>`
+      ).join('');
+    }
+
+    function renderEquipe(list) {
+      $('#lista-equipe').innerHTML = list.map(b => `
+        <div class="card">
+          <div style="display:flex; gap:12px; align-items:flex-start">
+            <div class="avatar" style="background-image:url('${b.foto || ''}')">✂️</div>
+            <div style="flex:1">
+              <h3>${b.nome}</h3>
+              <div class="muted">${b.bio || 'Barbeiro'}</div>
+              <div class="help">★ ${b.rating || 5.0}</div>
+            </div>
+            <button class="btn btn-outline btn-agendar-direto" data-id="${b.id}">Agendar</button>
+          </div>
+        </div>
+      `).join('');
+
+      $('#barbeiro').innerHTML = '<option value="">Selecione...</option>' + 
+        list.map(b => `<option value="${b.id}">${b.nome}</option>`).join('');
+
+      $$('.btn-agendar-direto').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = e.target.getAttribute('data-id');
+          $('#barbeiro').value = id;
+          location.href = '#agendar';
+          $('#data').focus();
+          carregarHorarios();
+        });
+      });
+    }
+
+    function renderAvaliacoes(list) {
+      $('#lista-avaliacoes').innerHTML = list.map(r => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px">
+            <strong>${r.nome}</strong>
+            <span class="stars">${'★'.repeat(r.nota)}</span>
+          </div>
+          <div class="muted">${r.texto}</div>
+        </div>
+      `).join('');
+    }
+
+    
+    async function init() {
+      console.log('🏁 Init rodando...');
+      try {
+        const [servicos, equipe, avaliacoes] = await Promise.all([
+          api('/servicos'),
+          api('/barbeiros'),
+          api('/avaliacoes')
+        ]);
+
+        console.log('📦 Dados carregados:', { servicos: servicos.length, equipe: equipe.length });
+
+        renderServicos(servicos);
+        renderEquipe(equipe);
+        renderAvaliacoes(avaliacoes);
+
+        $('#data').min = todayISO();
+        $('#data').value = todayISO();
+
+        $('#data').addEventListener('change', carregarHorarios);
+        $('#barbeiro').addEventListener('change', carregarHorarios);
+        $('#servico').addEventListener('change', carregarHorarios);
+        $('#btn-disponibilidade').addEventListener('click', carregarHorarios);
+
+        checkLoginState();
+        
+        console.log('✅ Site carregado com sucesso!');
+
+      } catch (e) {
+        console.error('ERRO FATAL NO INIT:', e);
+        toast($('#slots-help'), 'Erro ao conectar ao servidor. Verifique se o backend está rodando.', 'danger');
+      }
+    }
+
+    
+    $('#btn-menu').addEventListener('click', () => {
+      const menu = document.querySelector('.menu');
+      menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
+    });
+
+    const modalLogin = $('#modal-login');
+    const modalCadastro = $('#modal-cadastro');
+    
+    $('#btn-login').addEventListener('click', () => modalLogin.classList.add('active'));
+    $('#close-login').addEventListener('click', () => modalLogin.classList.remove('active'));
+    
+    $('#btn-cadastrar').addEventListener('click', () => {
+       modalLogin.classList.remove('active');
+       modalCadastro.classList.add('active');
+    });
+    $('#close-cadastro').addEventListener('click', () => modalCadastro.classList.remove('active'));
+    $('#btn-abrir-login').addEventListener('click', () => {
+       modalCadastro.classList.remove('active');
+       modalLogin.classList.add('active');
+    });
+
+    const themeBtn = $('#btn-theme');
+    themeBtn.addEventListener('click', () => {
+      const isDark = !document.body.classList.contains('light');
+      if(isDark) {
+        document.body.classList.add('light');
+        themeBtn.textContent = '🌞';
+      } else {
+        document.body.classList.remove('light');
+        themeBtn.textContent = '🌙';
+      }
+    });
+
+    $('#btn-agendar-topo').addEventListener('click', () => {
+      location.href = '#agendar';
+      $('#data').focus();
+    });
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
